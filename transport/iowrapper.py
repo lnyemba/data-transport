@@ -31,7 +31,8 @@ class IO:
         if hasattr(self._agent,'meta') :
             return self._agent.meta(**_args)
         return []
-
+    def catalog(self):
+        return self.meta()
     def close(self):
         if hasattr(self._agent,'close') :
             self._agent.close()
