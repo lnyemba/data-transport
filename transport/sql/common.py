@@ -14,6 +14,7 @@ class Base:
         self._port = None
         self._database = _args['database']
         self._table = _args['table'] if 'table' in _args else None
+        self._schema = _args.get('schema',None)
         _uri = self._get_uri(**_args)
         if type(_uri) == str :
             self._engine= sqa.create_engine(_uri,future=True)
@@ -35,7 +36,7 @@ class Base:
         This function will return the formatted uri for the sqlAlchemy engine
         """
         raise Exception ("Function Needs to be implemented ")
-    def meta (self,**_args):
+    def _meta (self,**_args):
         """
         This function returns the schema (table definition) of a given table
         :table  optional name of the table (can be fully qualified)
@@ -68,6 +69,40 @@ class Base:
 
         # else:
         return []
+    def meta(self, **_args):
+        sql = "SELECT table_name, table_schema,column_name, data_type  from INFORMATION_SCHEMA.COLUMNS"
+        if self._engine.name in ['sqlite','sqlite3'] :
+            _names = self.apply("SELECT tbl_name as table_name FROM sqlite_master").table_name.values.tolist()
+            _catalog = pd.DataFrame ()
+            for _name in _names :
+                _info = self.apply(f'SELECT * FROM {_name} LIMIT 20')
+                _schema =  pd.DataFrame({"column_name":_info.dtypes.index.tolist()[1:],"data_type": [x.name for x in _info.dtypes.tolist()[1:]]})
+                _schema['table_name'] = _name
+                _schema = _schema[['table_name','column_name','data_type']]
+                
+                if _catalog.shape[0] :
+                    _catalog = _schema.copy()
+                else:
+                    _catalog = pd.concat([_catalog,_schema],ignore_index=True)
+            return _catalog
+        elif self._engine.name in ['mariadb'] :
+            sql = "SHOW TABLES"
+        return self.apply(sql)
+    @staticmethod
+    def _default_schema(insp, dialect):
+        """
+        Pick the schema when the caller gave none.
+          - sqlite:     no schemas, so None ('main' is implicit)
+          - mysql:      schema == database, so None (the connection's database is used)
+          - postgresql: 'public' unless the dialect reports otherwise
+          - duckdb:     'main' unless the dialect reports otherwise
+        """
+        if dialect in ('sqlite', 'mysql', 'mariadb'):
+            return None
+        try:
+            return insp.default_schema_name
+        except AttributeError:
+            return {'postgresql': 'public', 'duckdb': 'main'}.get(dialect)        
     def  has(self,**_args):
         return self.meta(**_args)
     def apply(self,sql):

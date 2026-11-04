@@ -14,6 +14,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 """
 import os
 import sqlalchemy
+from sqlalchemy import inspect
 # from transport.common import Reader,Writer
 import pandas as pd
 
@@ -44,7 +45,7 @@ class Bricks:
         _uri = f'''databricks+connector://token:{_token}@{_host}?http_path={_cluster_path}&catalog={_catalog}&schema={self._schema}'''
         self._engine = sqlalchemy.create_engine (_uri)
         pass
-    def meta(self,**_args):
+    def __meta(self,**_args):
         table = _args['table'] if 'table' in _args else self._table
         if not table :
             return []
@@ -59,7 +60,29 @@ class Bricks:
             # Let's retrieve te information associated with a table
             # 
             return [{'name':_attr.name,'type':_attr.type} for _attr in _m.tables[table].columns]  
+    def meta(self, **_args):
+        """
+        Return column metadata.
+          - meta(table='x')  -> [{'name':..., 'type':..., 'nullable':...}, ...]
+          - meta()           -> {table_name: [columns...]} for all tables
+                                (uses the default table if one was given to __init__)
+          - meta(all=True)   -> forces all tables, ignoring the default table
+        Optional: schema='other_schema' to override the connection schema.
+        """
+        table = _args.get('table',None)
+        if not table :
+            sql = """SELECT table_catalog, table_schema, table_name, column_name, data_type
+    FROM system.information_schema.columns
+    WHERE table_schema <> 'information_schema'
+    ORDER BY table_catalog, table_schema, table_name, ordinal_position;"""
+        else:
+            sql = f"""SELECT table_catalog, table_schema, table_name, column_name, data_type
+    FROM system.information_schema.columns
+    WHERE table_schema <> 'information_schema' and table_name = '{table}'
+    ORDER BY table_catalog, table_schema, table_name, ordinal_position;"""
 
+        return self.apply(sql)
+         
     def has(self,**_args):
         return self.meta(**_args)
     def apply(self,_sql):

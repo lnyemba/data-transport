@@ -37,7 +37,10 @@ class BigQuery:
         try:
             if table :
                 _dataset = self.dataset if 'dataset' not in _args else _args['dataset']
-                sql = f"""SELECT column_name as name, data_type as type FROM {_dataset}.INFORMATION_SCHEMA.COLUMNS WHERE table_name = '{table}' """
+                if table :
+                    sql = f"""SELECT table_catalog,table_name,table_schema,column_name , data_type FROM {_dataset}.INFORMATION_SCHEMA.COLUMNS WHERE table_name = '{table}' """
+                else:
+                    sql = f"""SELECT table_catalog,table_name, table_schema, column_name, data_type FROM {_dataset}.INFORMATION_SCHEMA.COLUMNS """
                 _info = {'credentials':self.credentials,'dialect':'standard'}   
                 return pd_gbq.read_gbq(sql,**_info).to_dict(orient='records')
                 # return self.read(sql=sql).to_dict(orient='records')
