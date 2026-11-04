@@ -71,6 +71,13 @@ class Base:
         return []
     def meta(self, **_args):
         sql = "SELECT table_name, table_schema,column_name, data_type  from INFORMATION_SCHEMA.COLUMNS"
+        if _args.get('table',None) :
+            table = _args.get('table')
+            sql = f"{sql} WHERE table_name = '{table}'"
+            if _args.get('schema',self._schema) :
+                _schema = _args.get('schema',self._schema)
+                sql = f"{sql} AND table_schema = '{_schema}'"
+                
         if self._engine.name in ['sqlite','sqlite3'] :
             _names = self.apply("SELECT tbl_name as table_name FROM sqlite_master").table_name.values.tolist()
             _catalog = pd.DataFrame ()
