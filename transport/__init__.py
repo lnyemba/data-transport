@@ -20,6 +20,7 @@ import numpy as np
 
 #from transport import sql, nosql, cloud, other, warehouse
 from transport import sql
+from transport import files
 try:
     from transport import  nosql
 except Exception as e:
@@ -53,7 +54,7 @@ PROVIDERS = {}
 
 def init():
     global PROVIDERS
-    for _module in [cloud,sql,nosql,other,warehouse] :
+    for _module in [cloud,sql,files,nosql,other,warehouse] :
         for _provider_name in dir(_module) :
             if _provider_name.startswith('__') or _provider_name == 'common' or type(_module) in [None,str,dict]:
                 continue
@@ -233,3 +234,4 @@ class factory :
     pass
 factory.instance = instance
 init()
+
