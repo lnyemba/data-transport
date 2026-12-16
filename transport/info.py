@@ -1,6 +1,6 @@
 __app_name__  = 'data-transport'
 __author__ = 'The Phi Technology'
-__version__= '2.4.50'
+__version__= '2.6.0'
 __email__  = "info@the-phi.com"
 __edition__= 'community'
 __license__=f"""
