@@ -187,10 +187,11 @@ def template(name:Annotated[str,typer.Argument(help="database technology provide
     """
     #
     # retrieve the provider and display the template if it has one
-    for _module in  ['sql','cloud','warehouse','nosql','other'] :
+    for _module in  ['sql','cloud','warehouse','nosql','other','files'] :
         ref = getattr(transport,_module) if hasattr(transport,_module) else None
         _entry = {}
         if ref :
+            
             if hasattr(ref,name) :
                 _pointer = getattr(ref,name)
                 _entry = dict({'provider':name},**_pointer.template()) if hasattr(_pointer,'template') else {}
