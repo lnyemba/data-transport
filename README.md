@@ -18,7 +18,8 @@ A powerful abstraction layer for seamless data communication across diverse syst
 | **NoSQL** | MongoDB, CouchDB |
 | **Warehouse** | Apache Iceberg, Apache Drill |
 | **Cloud** | Nextcloud, S3 |
-| **Other** | Files, RabbitMQ, HTTP |
+| **Other** | RabbitMQ, HTTP |
+| **Files** | CSV, TAB, Parquet, Stata |
 
 ## Installation
 
